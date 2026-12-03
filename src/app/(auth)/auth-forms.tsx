@@ -32,15 +32,23 @@ function FormMessage({ state }: { state: AuthFormState }) {
 export function SignInForm({
   initialError,
   disabled,
+  schoolSlug,
+  space,
 }: {
   initialError?: string;
   disabled: boolean;
+  schoolSlug: string;
+  space: "" | "administration" | "famille";
 }) {
   const [state, formAction, pending] = useActionState(signIn, {});
   const displayedState = state.error ? state : { error: initialError };
 
   return (
     <form action={formAction} className="auth-form">
+      {schoolSlug && (
+        <input name="schoolSlug" type="hidden" value={schoolSlug} />
+      )}
+      {space && <input name="space" type="hidden" value={space} />}
       <label htmlFor="email">Adresse e-mail</label>
       <input
         autoComplete="email"

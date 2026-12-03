@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { useActionState } from "react";
 import { useFormStatus } from "react-dom";
@@ -51,6 +52,21 @@ type PlatformStaffMember = {
   organization_status: "active" | "suspended" | "archived";
 };
 
+type SchoolProspect = {
+  slug: string;
+  name: string;
+  school_type: string;
+  levels: string;
+  location: string;
+  phone_numbers: string[];
+  contact_email: string | null;
+  website_url: string | null;
+  logo_url: string | null;
+  research_summary: string;
+  source_urls: string[];
+  verification_note: string;
+};
+
 const staffRoleLabels: Record<PlatformStaffMember["member_role"], string> = {
   director: "Direction",
   secretary: "Secrétariat",
@@ -97,7 +113,7 @@ const roleResponsibilities = [
   {
     role: "Parent",
     description:
-      "Rôle réservé au suivi d’un enfant; le portail parent n’est pas encore disponible.",
+      "Consulte en lecture seule les inscriptions, présences et notes des enfants explicitement reliés à son compte.",
   },
   {
     role: "Élève",
@@ -435,6 +451,7 @@ export function PlatformAdminManager({
   administrators,
   invitations,
   organizations,
+  prospects,
   staff,
   staffPage,
   staffPageSize,
@@ -445,6 +462,7 @@ export function PlatformAdminManager({
   administrators: PlatformAdminAccount[];
   invitations: PlatformDirectorInvitation[];
   organizations: PlatformOrganization[];
+  prospects: SchoolProspect[];
   staff: PlatformStaffMember[];
   staffPage: number;
   staffPageSize: number;
@@ -474,6 +492,86 @@ export function PlatformAdminManager({
                   <span>Créé le {formatDate(organization.created_at)}</span>
                 </div>
                 <OrganizationStatusForm organization={organization} />
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+
+      <section
+        aria-labelledby="platform-prospects-title"
+        className="platform-admin-section"
+      >
+        <h2 id="platform-prospects-title">Prospects privés</h2>
+        <p className="auth-hint">
+          Ces établissements n’ont pas confirmé de partenariat avec EDUFLOW.
+          Ces fiches sont réservées à l’administration plateforme; vérifiez
+          chaque information avant toute prise de contact ou publication.
+        </p>
+        {prospects.length === 0 ? (
+          <p className="auth-hint" role="status">
+            Aucune fiche de prospection n’est enregistrée.
+          </p>
+        ) : (
+          <ul className="platform-organization-list">
+            {prospects.map((prospect) => (
+              <li key={prospect.slug}>
+                <div>
+                  <div className="platform-prospect-heading">
+                    {prospect.logo_url && (
+                      <span
+                        aria-hidden="true"
+                        className="platform-prospect-logo"
+                      >
+                        <Image
+                          alt=""
+                          fill
+                          referrerPolicy="no-referrer"
+                          sizes="6.5rem"
+                          src={prospect.logo_url}
+                          unoptimized
+                        />
+                      </span>
+                    )}
+                    <strong>{prospect.name}</strong>
+                  </div>
+                  <span>{prospect.school_type}</span>
+                  <span>{prospect.levels}</span>
+                  <span>{prospect.location}</span>
+                  {prospect.phone_numbers.length > 0 && (
+                    <span>Téléphone : {prospect.phone_numbers.join(", ")}</span>
+                  )}
+                  {prospect.contact_email && (
+                    <a href={`mailto:${prospect.contact_email}`}>
+                      {prospect.contact_email}
+                    </a>
+                  )}
+                  {prospect.website_url && (
+                    <a
+                      href={prospect.website_url}
+                      rel="noreferrer"
+                      target="_blank"
+                    >
+                      Site indiqué
+                    </a>
+                  )}
+                  <span>{prospect.research_summary}</span>
+                  <span>{prospect.verification_note}</span>
+                  <div className="platform-prospect-sources">
+                    <strong>Sources fournies</strong>
+                    {prospect.source_urls.map((source) => (
+                      <a
+                        href={source}
+                        key={source}
+                        rel="noreferrer"
+                        target="_blank"
+                      >
+                        {new URL(source).hostname}
+                      </a>
+                    ))}
+                  </div>
+                </div>
+                <span className="platform-status">Prospect · non confirmé</span>
               </li>
             ))}
           </ul>

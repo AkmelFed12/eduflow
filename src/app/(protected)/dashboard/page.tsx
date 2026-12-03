@@ -16,7 +16,11 @@ import {
 import { SchoolDirectory } from "../school-directory";
 import { SchoolAttendance } from "../school-attendance";
 import { SchoolGradebook } from "../school-gradebook";
-import { SchoolStudentPortal } from "../school-student-portal";
+import {
+  SchoolParentPortal,
+  SchoolStudentPortal,
+} from "../school-student-portal";
+import { OrganizationPublicProfileForm } from "../organization-public-profile-form";
 import { SignOutButton } from "../sign-out-button";
 
 const membershipsSchema = z.array(
@@ -37,6 +41,14 @@ const organizationsSchema = z.array(
   z.object({
     id: z.string().uuid(),
     name: z.string(),
+  }),
+);
+const publicProfilesSchema = z.array(
+  z.object({
+    organization_id: z.string().uuid(),
+    website_url: z.string().url().nullable(),
+    logo_url: z.string().url().nullable(),
+    is_public: z.boolean(),
   }),
 );
 const invitationsSchema = z.array(
@@ -180,6 +192,32 @@ async function DashboardContent({ searchParams }: Props) {
     return organization ? [{ ...membership, organization }] : [];
   });
 
+  const directorOrganizationIds = activeMemberships
+    .filter(({ role }) => role === "director")
+    .map(({ organization }) => organization.id);
+  let publicProfiles: z.infer<typeof publicProfilesSchema> = [];
+
+  if (directorOrganizationIds.length > 0) {
+    const { data, error } = await supabase
+      .from("organization_public_profiles")
+      .select("organization_id, website_url, logo_url, is_public")
+      .in("organization_id", directorOrganizationIds);
+
+    if (error) {
+      throw new Error("Impossible de charger les profils publics des établissements.");
+    }
+
+    const parsedProfiles = publicProfilesSchema.safeParse(data);
+    if (!parsedProfiles.success) {
+      throw new Error("Les profils publics ont un format inattendu.");
+    }
+    publicProfiles = parsedProfiles.data;
+  }
+
+  const publicProfilesByOrganization = new Map(
+    publicProfiles.map((profile) => [profile.organization_id, profile]),
+  );
+
   const invitationsByOrganization = new Map<string, PendingInvitation[]>();
   for (const membership of activeMemberships.filter(
     ({ role }) => role === "director",
@@ -208,9 +246,6 @@ async function DashboardContent({ searchParams }: Props) {
     <main className="dashboard-shell">
       <header className="dashboard-header">
         <Link aria-label="EDUFLOW, accueil" className="brand" href="/">
-          <span aria-hidden="true" className="brand-mark">
-            E
-          </span>
           <span>EDUFLOW</span>
         </Link>
         <div className="dashboard-header-actions">
@@ -246,13 +281,30 @@ async function DashboardContent({ searchParams }: Props) {
                 <h3>{organization.name}</h3>
                 <p>{roleLabels[role]}</p>
                 {role === "director" && (
-                  <MemberInvitations
-                    invitations={
-                      invitationsByOrganization.get(organization.id) ?? []
-                    }
-                    organizationId={organization.id}
-                    serviceConfigured={hasSupabaseAdminConfig()}
-                  />
+                  <>
+                    <OrganizationPublicProfileForm
+                      isPublic={
+                        publicProfilesByOrganization.get(organization.id)
+                          ?.is_public ?? false
+                      }
+                      logoUrl={
+                        publicProfilesByOrganization.get(organization.id)
+                          ?.logo_url ?? null
+                      }
+                      organizationId={organization.id}
+                      websiteUrl={
+                        publicProfilesByOrganization.get(organization.id)
+                          ?.website_url ?? null
+                      }
+                    />
+                    <MemberInvitations
+                      invitations={
+                        invitationsByOrganization.get(organization.id) ?? []
+                      }
+                      organizationId={organization.id}
+                      serviceConfigured={hasSupabaseAdminConfig()}
+                    />
+                  </>
                 )}
                 {(role === "director" ||
                   role === "secretary" ||
@@ -292,6 +344,9 @@ async function DashboardContent({ searchParams }: Props) {
                 )}
                 {role === "student" && (
                   <SchoolStudentPortal organizationId={organization.id} />
+                )}
+                {role === "parent" && (
+                  <SchoolParentPortal organizationId={organization.id} />
                 )}
               </article>
             ))}

@@ -5,7 +5,9 @@ import {
   createAcademicYear,
   createSchoolClass,
   createStudentEnrollment,
+  linkParentToStudent,
   linkStudentAccount,
+  unlinkParentFromStudent,
   updateStudentEnrollmentStatus,
 } from "@/app/auth-actions";
 import {
@@ -70,6 +72,21 @@ function isSchoolCycle(value: string): value is SchoolCycle {
 type Student = {
   id: string;
   full_name: string;
+  school_number: string | null;
+};
+
+type ParentAccountCandidate = {
+  user_id: string;
+  display_name: string;
+  email: string;
+};
+
+type ParentStudentLink = {
+  parent_user_id: string;
+  student_id: string;
+  parent_display_name: string;
+  parent_email: string | null;
+  student_name: string;
   school_number: string | null;
 };
 
@@ -524,6 +541,130 @@ function StudentAccountLinkForm({
   );
 }
 
+function ParentStudentLinkManager({
+  accounts,
+  links,
+  organizationId,
+  students,
+}: {
+  accounts: ParentAccountCandidate[];
+  links: ParentStudentLink[];
+  organizationId: string;
+  students: Student[];
+}) {
+  const [state, formAction] = useActionState(linkParentToStudent, {});
+  const [unlinkState, unlinkAction] = useActionState(unlinkParentFromStudent, {});
+  const disabled = accounts.length === 0 || students.length === 0;
+
+  return (
+    <section
+      aria-labelledby={`parent-links-title-${organizationId}`}
+      className="parent-link-manager"
+    >
+      <h5 id={`parent-links-title-${organizationId}`}>Accès des parents</h5>
+      <p className="auth-hint">
+        Un parent relié peut consulter en lecture seule les inscriptions,
+        présences et notes enregistrées de l’enfant. Les relations sont
+        vérifiées dans la base de données.
+      </p>
+      <form action={formAction} className="school-form">
+        <input name="organizationId" type="hidden" value={organizationId} />
+        <label htmlFor={`parent-student-${organizationId}`}>Élève</label>
+        <select
+          defaultValue=""
+          disabled={students.length === 0}
+          id={`parent-student-${organizationId}`}
+          name="studentId"
+          required
+        >
+          <option disabled value="">
+            Choisir un élève
+          </option>
+          {students.map((student) => (
+            <option key={student.id} value={student.id}>
+              {student.full_name}
+              {student.school_number ? ` · N° ${student.school_number}` : ""}
+            </option>
+          ))}
+        </select>
+        <label htmlFor={`parent-account-${organizationId}`}>Compte parent</label>
+        <select
+          defaultValue=""
+          disabled={accounts.length === 0}
+          id={`parent-account-${organizationId}`}
+          name="parentUserId"
+          required
+        >
+          <option disabled value="">
+            Choisir un compte parent confirmé
+          </option>
+          {accounts.map((account) => (
+            <option key={account.user_id} value={account.user_id}>
+              {account.display_name} · {account.email}
+            </option>
+          ))}
+        </select>
+        {!accounts.length && (
+          <p className="auth-hint" role="status">
+            Aucun compte parent actif et confirmé n’est disponible. Invitez
+            d’abord le parent et attendez qu’il accepte.
+          </p>
+        )}
+        {state.error && <FormMessage state={state} />}
+        {state.success && <FormMessage state={state} />}
+        <FormSubmitButton disabled={disabled} pendingLabel="Association…">
+          Relier le parent
+        </FormSubmitButton>
+      </form>
+
+      <div>
+        <h6>Liens actifs</h6>
+        {links.length === 0 ? (
+          <p className="auth-hint" role="status">
+            Aucun parent n’est encore relié à un élève.
+          </p>
+        ) : (
+          <ul className="parent-link-list">
+            {links.map((link) => (
+              <li key={`${link.parent_user_id}-${link.student_id}`}>
+                <div>
+                  <strong>{link.student_name}</strong>
+                  <span>
+                    {link.parent_display_name}
+                    {link.parent_email ? ` · ${link.parent_email}` : ""}
+                  </span>
+                </div>
+                <form action={unlinkAction}>
+                  <input
+                    name="organizationId"
+                    type="hidden"
+                    value={organizationId}
+                  />
+                  <input
+                    name="studentId"
+                    type="hidden"
+                    value={link.student_id}
+                  />
+                  <input
+                    name="parentUserId"
+                    type="hidden"
+                    value={link.parent_user_id}
+                  />
+                  <FormSubmitButton pendingLabel="Retrait…">
+                    Retirer le lien
+                  </FormSubmitButton>
+                </form>
+              </li>
+            ))}
+          </ul>
+        )}
+        {unlinkState.error && <FormMessage state={unlinkState} />}
+        {unlinkState.success && <FormMessage state={unlinkState} />}
+      </div>
+    </section>
+  );
+}
+
 export function SchoolDirectoryManager({
   academicYears,
   classes,
@@ -534,6 +675,8 @@ export function SchoolDirectoryManager({
   linkedStudentIds,
   levels,
   organizationId,
+  parentAccounts,
+  parentLinks,
   unlinkedStudentAccounts,
   students,
   truncated,
@@ -547,6 +690,8 @@ export function SchoolDirectoryManager({
   linkedStudentIds: string[];
   levels: SchoolLevel[];
   organizationId: string;
+  parentAccounts: ParentAccountCandidate[];
+  parentLinks: ParentStudentLink[];
   unlinkedStudentAccounts: StudentAccountCandidate[];
   students: Student[];
   truncated: boolean;
@@ -632,6 +777,12 @@ export function SchoolDirectoryManager({
             <StudentAccountLinkForm
               accounts={unlinkedStudentAccounts}
               linkedStudentIds={linkedStudentIds}
+              organizationId={organizationId}
+              students={students}
+            />
+            <ParentStudentLinkManager
+              accounts={parentAccounts}
+              links={parentLinks}
               organizationId={organizationId}
               students={students}
             />

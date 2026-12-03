@@ -61,15 +61,13 @@ Variables d’environnement publiques :
 - `NEXT_PUBLIC_SUPABASE_URL`
 - `NEXT_PUBLIC_SUPABASE_ANON_KEY`
 - `NEXT_PUBLIC_SITE_URL` (URL canonique de l’application, nécessaire aux liens de récupération)
-- `NEXT_PUBLIC_DEMO_MODE` (`true` pour afficher l’avertissement de démonstration; `false` pour un établissement réel)
 - `NEXT_ALLOWED_DEV_ORIGINS` (optionnel; noms d’hôtes séparés par des virgules pour les tests locaux depuis un autre appareil)
 
 L’exemple se trouve dans `.env.example`. Les secrets ne doivent jamais être
 commités. `SUPABASE_SERVICE_ROLE_KEY` est réservée au serveur pour envoyer les
 invitations et ne doit jamais être exposée au navigateur.
-La valeur `NEXT_PUBLIC_DEMO_MODE` est intégrée aux ressources lors du build.
-Activez-la uniquement sur l’environnement de démonstration; celui-ci affichera
-que LMO HIGH SCHOOL est fictive et que ses données sont fictives.
+Les données de production doivent être fournies ou validées par l’établissement
+concerné; ne présentez jamais de données fictives comme des données réelles.
 L’allow-list Supabase Auth doit autoriser le callback local
 `http://127.0.0.1:3000/auth/callback?*` (ou `localhost`). Le port `3301` est
 également prévu pour tester une instance isolée sans interrompre celle du port
@@ -95,6 +93,15 @@ pas d’autres directions. L’administration plateforme peut créer un
 établissement et inviter ou rattacher une direction dont l’adresse e-mail est
 confirmée depuis `/admin`. Les invitations expirent après 7 jours et deviennent
 actives uniquement après confirmation de l’adresse e-mail.
+
+L’annuaire public ne montre que les établissements actifs dont la direction a
+explicitement activé la publication du nom, du logo et du site. Les fiches de
+prospection sont séparées de cet annuaire et accessibles uniquement à
+l’administration plateforme; elles ne signifient pas qu’un établissement est
+client ou partenaire et leurs coordonnées doivent être vérifiées avant usage.
+Les parents peuvent consulter en lecture seule les inscriptions, présences et
+notes des seuls élèves explicitement reliés à leur compte par la direction ou
+le secrétariat.
 
 La répartition des responsabilités suit trois espaces distincts : la direction
 supervise l’établissement et invite ses membres; le **Responsable pédagogique**
@@ -176,6 +183,21 @@ publié. Le lien et chaque lecture sont limités par RLS; un compte non relié
 reçoit une indication de contacter le secrétariat. Le schéma et les tests sont
 dans `supabase/migrations/20261203162000_student_portal.sql` et
 `supabase/tests/database/school_student_portal_rls.test.sql`.
+
+Le **Portail parent** est limité aux enfants explicitement reliés au compte par
+la direction ou le secrétariat. Il donne un accès en lecture seule aux mêmes
+inscriptions, présences et notes brutes que le portail élève. Le contrôle
+s’appuie sur `private.is_linked_student` et RLS pour restreindre chaque lecture
+à l’enfant lié. Son schéma et son test dédié sont dans
+`supabase/migrations/20261203173000_parent_student_portal.sql` et
+`supabase/tests/database/school_parent_portal_rls.test.sql`.
+
+L’annuaire public et le registre privé des prospects sont définis dans
+`supabase/migrations/20261203170000_school_public_directory_and_prospects.sql`.
+La direction active un profil public séparément; les fiches de prospection sont
+réservées aux administrateurs plateforme et ne sont jamais présentées comme
+des établissements clients. Les vérifications RLS sont dans
+`supabase/tests/database/school_public_directory_rls.test.sql`.
 
 L’espace **Administration plateforme** est accessible sur `/admin` uniquement
 aux comptes présents dans `public.platform_admins`. La route et chaque RPC

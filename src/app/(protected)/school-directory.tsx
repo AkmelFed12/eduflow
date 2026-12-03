@@ -108,6 +108,23 @@ const unlinkedStudentAccountsSchema = z.array(
     email: z.string().email(),
   }),
 );
+const parentAccountsSchema = z.array(
+  z.object({
+    user_id: z.string().uuid(),
+    display_name: z.string(),
+    email: z.string().email(),
+  }),
+);
+const parentLinksSchema = z.array(
+  z.object({
+    parent_user_id: z.string().uuid(),
+    student_id: z.string().uuid(),
+    parent_display_name: z.string(),
+    parent_email: z.string().email().nullable(),
+    student_name: z.string(),
+    school_number: z.string().nullable(),
+  }),
+);
 
 export async function SchoolDirectory({
   organizationId,
@@ -241,14 +258,27 @@ export async function SchoolDirectory({
   let unlinkedStudentAccounts: z.infer<
     typeof unlinkedStudentAccountsSchema
   > = [];
+  let parentAccounts: z.infer<typeof parentAccountsSchema> = [];
+  let parentLinks: z.infer<typeof parentLinksSchema> = [];
   if (role === "director" || role === "secretary") {
-    const [linksResult, accountsResult] = await Promise.all([
+    const [
+      linksResult,
+      accountsResult,
+      parentAccountsResult,
+      parentLinksResult,
+    ] = await Promise.all([
       supabase
         .from("student_account_links")
         .select("student_id")
         .eq("organization_id", organizationId)
         .limit(1000),
       supabase.rpc("list_unlinked_student_accounts", {
+        target_organization_id: organizationId,
+      }),
+      supabase.rpc("list_organization_parent_accounts", {
+        target_organization_id: organizationId,
+      }),
+      supabase.rpc("list_organization_parent_links", {
         target_organization_id: organizationId,
       }),
     ]);
@@ -259,17 +289,31 @@ export async function SchoolDirectory({
     if (accountsResult.error) {
       throw new Error("Impossible de charger les comptes élèves à relier.");
     }
+    if (parentAccountsResult.error || parentLinksResult.error) {
+      throw new Error("Impossible de charger les liens du portail parent.");
+    }
 
     const links = studentAccountLinksSchema.safeParse(linksResult.data);
     const accounts = unlinkedStudentAccountsSchema.safeParse(
       accountsResult.data,
     );
-    if (!links.success || !accounts.success) {
+    const parsedParentAccounts = parentAccountsSchema.safeParse(
+      parentAccountsResult.data,
+    );
+    const parsedParentLinks = parentLinksSchema.safeParse(parentLinksResult.data);
+    if (
+      !links.success ||
+      !accounts.success ||
+      !parsedParentAccounts.success ||
+      !parsedParentLinks.success
+    ) {
       throw new Error("Les comptes élèves à relier ont un format inattendu.");
     }
 
     linkedStudentIds = links.data.map(({ student_id }) => student_id);
     unlinkedStudentAccounts = accounts.data;
+    parentAccounts = parsedParentAccounts.data;
+    parentLinks = parsedParentLinks.data;
   }
 
   return (
@@ -286,6 +330,8 @@ export async function SchoolDirectory({
         linkedStudentIds={linkedStudentIds}
         levels={schoolLevels.data}
         organizationId={organizationId}
+        parentAccounts={parentAccounts}
+        parentLinks={parentLinks}
         unlinkedStudentAccounts={unlinkedStudentAccounts}
         students={students.data}
         truncated={
@@ -294,7 +340,9 @@ export async function SchoolDirectory({
           students.data.length === 1000 ||
           studentEnrollments.data.length === 1000 ||
           linkedStudentIds.length === 1000 ||
-          unlinkedStudentAccounts.length === 1000
+          unlinkedStudentAccounts.length === 1000 ||
+          parentAccounts.length === 1000 ||
+          parentLinks.length === 1000
         }
       />
       {(role === "director" || role === "academic_coordinator") && (

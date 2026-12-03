@@ -39,7 +39,12 @@ const invitationSchema = z.object({
 const signInSchema = z.object({
   email: emailSchema,
   password: z.string().min(1).max(256),
-});
+  schoolSlug: z
+    .union([z.literal(""), z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/)]),
+  space: z.union([z.literal(""), z.enum(["administration", "famille"])]),
+}).refine(
+  ({ schoolSlug, space }) => (schoolSlug === "") === (space === ""),
+);
 const passwordSchema = z
   .string()
   .min(12)
@@ -123,6 +128,11 @@ const studentAccountLinkInputSchema = z.object({
   organizationId: z.string().uuid(),
   studentId: z.string().uuid(),
   userId: z.string().uuid(),
+});
+const parentStudentLinkInputSchema = z.object({
+  organizationId: z.string().uuid(),
+  studentId: z.string().uuid(),
+  parentUserId: z.string().uuid(),
 });
 const teacherAssignmentInputSchema = z.object({
   organizationId: z.string().uuid(),
@@ -227,6 +237,23 @@ const platformOrganizationStatusSchema = z.object({
 const platformAdminEmailSchema = z.object({ email: emailSchema });
 const platformAdminRemovalSchema = z.object({
   userId: z.string().uuid(),
+});
+const optionalHttpsUrlSchema = z
+  .union([
+    z.literal(""),
+    z
+      .string()
+      .trim()
+      .max(2048)
+      .url()
+      .refine((value) => value.startsWith("https://")),
+  ])
+  .transform((value) => value || null);
+const organizationPublicProfileInputSchema = z.object({
+  organizationId: z.string().uuid(),
+  websiteUrl: optionalHttpsUrlSchema,
+  logoUrl: optionalHttpsUrlSchema,
+  isPublic: z.boolean(),
 });
 const platformDirectorInvitationSchema = z.object({
   invitationId: z.string().uuid(),
@@ -344,6 +371,8 @@ export async function signIn(
   const input = signInSchema.safeParse({
     email: formData.get("email"),
     password: formData.get("password"),
+    schoolSlug: formData.get("schoolSlug") ?? "",
+    space: formData.get("space") ?? "",
   });
 
   if (!input.success) {
@@ -351,7 +380,10 @@ export async function signIn(
   }
 
   const supabase = await createServerActionClient();
-  const { error } = await supabase.auth.signInWithPassword(input.data);
+  const { data: signedIn, error } = await supabase.auth.signInWithPassword({
+    email: input.data.email,
+    password: input.data.password,
+  });
 
   if (error) {
     return {
@@ -360,6 +392,57 @@ export async function signIn(
           ? "Adresse e-mail ou mot de passe incorrect."
           : "La connexion est momentanément indisponible. Réessayez plus tard.",
     };
+  }
+
+  if (input.data.schoolSlug && input.data.space) {
+    const { data: organization, error: organizationError } = await supabase
+      .from("organizations")
+      .select("id")
+      .eq("slug", input.data.schoolSlug)
+      .eq("status", "active")
+      .maybeSingle();
+
+    const { data: membership, error: membershipError } = organization
+      ? await supabase
+          .from("memberships")
+          .select("role")
+          .eq("organization_id", organization.id)
+          .eq("user_id", signedIn.user.id)
+          .eq("status", "active")
+          .maybeSingle()
+      : { data: null, error: null };
+
+    if (organizationError || membershipError) {
+      const { error: signOutError } = await supabase.auth.signOut();
+      if (signOutError) {
+        throw new Error("Impossible de fermer la session après l’échec du contrôle d’accès.");
+      }
+      return {
+        error: "Impossible de vérifier l’accès à cet établissement. Réessayez.",
+      };
+    }
+
+    const isAllowedSpace =
+      membership &&
+      (input.data.space === "administration"
+        ? [
+            "director",
+            "secretary",
+            "academic_coordinator",
+            "teacher",
+            "accountant",
+          ].includes(membership.role)
+        : membership.role === "student" || membership.role === "parent");
+
+    if (!organization || !isAllowedSpace) {
+      const { error: signOutError } = await supabase.auth.signOut();
+      if (signOutError) {
+        throw new Error("Impossible de fermer la session après le refus d’accès.");
+      }
+      return {
+        error: "Ce compte ne possède pas d’accès actif à l’espace sélectionné.",
+      };
+    }
   }
 
   redirect("/dashboard");
@@ -900,6 +983,92 @@ export async function linkStudentAccount(
 
   revalidatePath("/dashboard");
   return { success: "Le compte élève est relié à cette fiche." };
+}
+
+export async function linkParentToStudent(
+  _previousState: AuthFormState,
+  formData: FormData,
+): Promise<AuthFormState> {
+  const input = parentStudentLinkInputSchema.safeParse({
+    organizationId: formData.get("organizationId"),
+    studentId: formData.get("studentId"),
+    parentUserId: formData.get("parentUserId"),
+  });
+
+  if (!input.success) {
+    return { error: "Sélectionnez un élève et un compte parent valides." };
+  }
+
+  const access = await getSchoolManagerAccess(input.data.organizationId);
+  if ("error" in access) {
+    return { error: access.error };
+  }
+
+  const { data: linked, error } = await access.supabase.rpc(
+    "link_parent_to_student",
+    {
+      target_organization_id: input.data.organizationId,
+      target_student_id: input.data.studentId,
+      target_parent_user_id: input.data.parentUserId,
+    },
+  );
+
+  if (error || linked !== true) {
+    if (error?.code === "42501") {
+      return { error: "Vous n’êtes pas autorisé à relier ces comptes." };
+    }
+    if (error?.code === "22023") {
+      return {
+        error: "La fiche ou le compte parent choisi n’est pas valide pour cet établissement.",
+      };
+    }
+    if (!error && linked === false) {
+      return { error: "Ce parent est déjà relié à cette fiche élève." };
+    }
+    return { error: "Impossible de relier le parent à cette fiche. Réessayez." };
+  }
+
+  revalidatePath("/dashboard");
+  return { success: "Le parent peut maintenant consulter cette fiche en lecture seule." };
+}
+
+export async function unlinkParentFromStudent(
+  _previousState: AuthFormState,
+  formData: FormData,
+): Promise<AuthFormState> {
+  const input = parentStudentLinkInputSchema.safeParse({
+    organizationId: formData.get("organizationId"),
+    studentId: formData.get("studentId"),
+    parentUserId: formData.get("parentUserId"),
+  });
+
+  if (!input.success) {
+    return { error: "Le lien parent-élève sélectionné n’est pas valide." };
+  }
+
+  const access = await getSchoolManagerAccess(input.data.organizationId);
+  if ("error" in access) {
+    return { error: access.error };
+  }
+
+  const { data: unlinked, error } = await access.supabase.rpc(
+    "unlink_parent_from_student",
+    {
+      target_organization_id: input.data.organizationId,
+      target_student_id: input.data.studentId,
+      target_parent_user_id: input.data.parentUserId,
+    },
+  );
+
+  if (error || unlinked !== true) {
+    if (error?.code === "42501") {
+      return { error: "Vous n’êtes pas autorisé à modifier ce lien." };
+    }
+    return { error: "Impossible de retirer ce lien parent-élève. Réessayez." };
+  }
+
+  revalidatePath("/dashboard");
+  return { success: "Le lien parent-élève a été retiré." };
 }
 
 export async function updateStudentEnrollmentStatus(
@@ -1693,6 +1862,79 @@ export async function removePlatformAdmin(
 
   revalidatePath("/admin");
   return { success: "Accès administrateur retiré." };
+}
+
+export async function updateOrganizationPublicProfile(
+  _previousState: AuthFormState,
+  formData: FormData,
+): Promise<AuthFormState> {
+  const input = organizationPublicProfileInputSchema.safeParse({
+    organizationId: formData.get("organizationId"),
+    websiteUrl: formData.get("websiteUrl") ?? "",
+    logoUrl: formData.get("logoUrl") ?? "",
+    isPublic: formData.get("isPublic") === "on",
+  });
+
+  if (!input.success) {
+    return {
+      error:
+        "Vérifiez les adresses HTTPS du site officiel et du logo de l’établissement.",
+    };
+  }
+
+  if (!hasSupabaseConfig()) {
+    return { error: "Le service des établissements n’est pas configuré." };
+  }
+
+  const supabase = await createServerActionClient();
+  const {
+    data: { user },
+    error: userError,
+  } = await supabase.auth.getUser();
+
+  if (userError || !user) {
+    return { error: "Votre session ne permet pas cette modification." };
+  }
+
+  const { data: membership, error: membershipError } = await supabase
+    .from("memberships")
+    .select("id")
+    .eq("organization_id", input.data.organizationId)
+    .eq("user_id", user.id)
+    .eq("role", "director")
+    .eq("status", "active")
+    .maybeSingle();
+
+  if (membershipError || !membership) {
+    return {
+      error: "Seule la direction active de cet établissement peut modifier sa présence publique.",
+    };
+  }
+
+  const { data: profile, error } = await supabase
+    .from("organization_public_profiles")
+    .update({
+      website_url: input.data.websiteUrl,
+      logo_url: input.data.logoUrl,
+      is_public: input.data.isPublic,
+    })
+    .eq("organization_id", input.data.organizationId)
+    .select("organization_id")
+    .maybeSingle();
+
+  if (error || !profile) {
+    return {
+      error: "Impossible d’enregistrer le profil public de l’établissement.",
+    };
+  }
+
+  revalidatePath("/");
+  revalidatePath("/dashboard");
+  return {
+    success: input.data.isPublic
+      ? "Le profil de l’établissement est publié dans l’annuaire."
+      : "Le profil est enregistré et reste absent de l’annuaire public.",
+  };
 }
 
 export async function resendPlatformDirectorInvitation(

@@ -9,6 +9,11 @@ const numericSchema = z
 const studentLinkSchema = z.object({
   student_id: z.string().uuid(),
 });
+const parentLinksSchema = z.array(
+  z.object({
+    student_id: z.string().uuid(),
+  }),
+);
 const studentSchema = z.object({
   id: z.string().uuid(),
   full_name: z.string(),
@@ -104,16 +109,20 @@ function formatScore(value: number) {
 function StudentPortalNotice({
   children,
   organizationId,
+  viewer,
 }: {
   children: string;
   organizationId: string;
+  viewer: "student" | "parent";
 }) {
   return (
     <section
       aria-labelledby={`student-portal-title-${organizationId}`}
       className="school-student-portal"
     >
-      <h4 id={`student-portal-title-${organizationId}`}>Mon espace élève</h4>
+      <h4 id={`student-portal-title-${organizationId}`}>
+        {viewer === "parent" ? "Espace parent" : "Mon espace élève"}
+      </h4>
       <p className="auth-hint" role="status">
         {children}
       </p>
@@ -123,35 +132,47 @@ function StudentPortalNotice({
 
 export async function SchoolStudentPortal({
   organizationId,
+  linkedStudentId,
+  viewer = "student",
 }: {
   organizationId: string;
+  linkedStudentId?: string;
+  viewer?: "student" | "parent";
 }) {
-  const portalTitleId = `student-portal-title-${organizationId}`;
-  const enrollmentsTitleId = `student-enrollments-title-${organizationId}`;
-  const gradesTitleId = `student-grades-title-${organizationId}`;
-  const attendanceTitleId = `student-attendance-title-${organizationId}`;
+  const studentKey = linkedStudentId ?? "self";
+  const portalTitleId = `student-portal-title-${organizationId}-${studentKey}`;
+  const enrollmentsTitleId = `student-enrollments-title-${organizationId}-${studentKey}`;
+  const gradesTitleId = `student-grades-title-${organizationId}-${studentKey}`;
+  const attendanceTitleId = `student-attendance-title-${organizationId}-${studentKey}`;
   const supabase = await createServerComponentClient();
-  const linkResult = await supabase
-    .from("student_account_links")
-    .select("student_id")
-    .eq("organization_id", organizationId)
-    .maybeSingle();
 
-  if (linkResult.error) {
-    throw new Error("Impossible de vérifier le lien de votre dossier élève.");
-  }
+  let studentId = linkedStudentId;
 
-  const link = studentLinkSchema.nullable().safeParse(linkResult.data);
-  if (!link.success) {
-    throw new Error("Le lien de votre dossier élève a un format inattendu.");
-  }
-  if (!link.data) {
-    return (
-      <StudentPortalNotice organizationId={organizationId}>
-        Votre compte n’est pas encore relié à une fiche élève. Contactez le
-        secrétariat de votre établissement.
-      </StudentPortalNotice>
-    );
+  if (!studentId) {
+    const linkResult = await supabase
+      .from("student_account_links")
+      .select("student_id")
+      .eq("organization_id", organizationId)
+      .maybeSingle();
+
+    if (linkResult.error) {
+      throw new Error("Impossible de vérifier le lien de votre dossier élève.");
+    }
+
+    const link = studentLinkSchema.nullable().safeParse(linkResult.data);
+    if (!link.success) {
+      throw new Error("Le lien de votre dossier élève a un format inattendu.");
+    }
+    if (!link.data) {
+      return (
+        <StudentPortalNotice organizationId={organizationId} viewer={viewer}>
+          Votre compte n’est pas encore relié à une fiche élève. Contactez le
+          secrétariat de votre établissement.
+        </StudentPortalNotice>
+      );
+    }
+
+    studentId = link.data.student_id;
   }
 
   const [studentResult, enrollmentsResult] = await Promise.all([
@@ -159,13 +180,13 @@ export async function SchoolStudentPortal({
       .from("students")
       .select("id, full_name, school_number")
       .eq("organization_id", organizationId)
-      .eq("id", link.data.student_id)
+      .eq("id", studentId)
       .maybeSingle(),
     supabase
       .from("student_enrollments")
       .select("id, academic_year_id, class_id, status")
       .eq("organization_id", organizationId)
-      .eq("student_id", link.data.student_id)
+      .eq("student_id", studentId)
       .order("created_at", { ascending: false })
       .limit(100),
   ]);
@@ -179,7 +200,7 @@ export async function SchoolStudentPortal({
   if (!student.success || !enrollments.success) {
     throw new Error("Votre dossier élève a un format inattendu.");
   }
-  if (student.data.id !== link.data.student_id) {
+  if (student.data.id !== studentId) {
     throw new Error("Le lien du dossier élève ne correspond pas à votre compte.");
   }
 
@@ -189,7 +210,9 @@ export async function SchoolStudentPortal({
         aria-labelledby={portalTitleId}
         className="school-student-portal"
       >
-        <h4 id={portalTitleId}>Mon espace élève</h4>
+        <h4 id={portalTitleId}>
+          {viewer === "parent" ? "Espace parent" : "Mon espace élève"}
+        </h4>
         <div className="student-portal-summary">
           <h5>{student.data.full_name}</h5>
           {student.data.school_number && (
@@ -403,7 +426,9 @@ export async function SchoolStudentPortal({
       aria-labelledby={portalTitleId}
       className="school-student-portal"
     >
-      <h4 id={portalTitleId}>Mon espace élève</h4>
+      <h4 id={portalTitleId}>
+        {viewer === "parent" ? "Espace parent" : "Mon espace élève"}
+      </h4>
       <div className="student-portal-summary">
         <h5>{student.data.full_name}</h5>
         {student.data.school_number && (
@@ -412,7 +437,9 @@ export async function SchoolStudentPortal({
       </div>
 
       <section aria-labelledby={enrollmentsTitleId}>
-        <h5 id={enrollmentsTitleId}>Mes inscriptions</h5>
+        <h5 id={enrollmentsTitleId}>
+          {viewer === "parent" ? "Inscriptions de l’enfant" : "Mes inscriptions"}
+        </h5>
         <ul className="student-portal-record-list">
           {enrollments.data.map((enrollment) => {
             const schoolClass = classesById.get(enrollment.class_id);
@@ -434,7 +461,9 @@ export async function SchoolStudentPortal({
 
       <div className="student-portal-columns">
         <section aria-labelledby={gradesTitleId}>
-          <h5 id={gradesTitleId}>Mes notes</h5>
+          <h5 id={gradesTitleId}>
+            {viewer === "parent" ? "Notes de l’enfant" : "Mes notes"}
+          </h5>
           {gradeRecords.length === 0 ? (
             <p className="auth-hint" role="status">
               Aucune note n’est encore enregistrée pour vos inscriptions.
@@ -460,7 +489,9 @@ export async function SchoolStudentPortal({
         </section>
 
         <section aria-labelledby={attendanceTitleId}>
-          <h5 id={attendanceTitleId}>Mes présences</h5>
+          <h5 id={attendanceTitleId}>
+            {viewer === "parent" ? "Présences de l’enfant" : "Mes présences"}
+          </h5>
           {attendanceRecords.length === 0 ? (
             <p className="auth-hint" role="status">
               Aucune présence n’est encore enregistrée pour vos inscriptions.
@@ -493,6 +524,58 @@ export async function SchoolStudentPortal({
         Les notes sont affichées telles qu’elles ont été enregistrées. Aucune
         moyenne ni aucun bulletin n’est calculé.
       </p>
+    </section>
+  );
+}
+
+export async function SchoolParentPortal({
+  organizationId,
+}: {
+  organizationId: string;
+}) {
+  const supabase = await createServerComponentClient();
+  const { data, error } = await supabase
+    .from("parent_student_links")
+    .select("student_id")
+    .eq("organization_id", organizationId)
+    .order("linked_at", { ascending: false })
+    .limit(100);
+
+  if (error) {
+    throw new Error("Impossible de charger les enfants associés à ce compte.");
+  }
+
+  const links = parentLinksSchema.safeParse(data);
+  if (!links.success) {
+    throw new Error("Les liens parent-enfant ont un format inattendu.");
+  }
+  if (links.data.length === 0) {
+    return (
+      <StudentPortalNotice organizationId={organizationId} viewer="parent">
+        Aucun enfant n’est encore relié à ce compte. Contactez l’administration
+        de votre établissement.
+      </StudentPortalNotice>
+    );
+  }
+
+  return (
+    <section
+      aria-label="Suivi des enfants associés"
+      className="school-parent-portal"
+    >
+      {links.data.map(({ student_id }) => (
+        <SchoolStudentPortal
+          key={student_id}
+          linkedStudentId={student_id}
+          organizationId={organizationId}
+          viewer="parent"
+        />
+      ))}
+      {links.data.length === 100 && (
+        <p className="auth-hint" role="status">
+          L’affichage est limité à 100 enfants associés.
+        </p>
+      )}
     </section>
   );
 }

@@ -53,6 +53,22 @@ const platformStaffSchema = z.array(
   }),
 );
 const platformStaffCountSchema = z.number().int().nonnegative();
+const platformProspectsSchema = z.array(
+  z.object({
+    slug: z.string(),
+    name: z.string(),
+    school_type: z.string(),
+    levels: z.string(),
+    location: z.string(),
+    phone_numbers: z.array(z.string()),
+    contact_email: z.string().email().nullable(),
+    website_url: z.string().url().nullable(),
+    logo_url: z.string().url().nullable(),
+    research_summary: z.string(),
+    source_urls: z.array(z.string().url()),
+    verification_note: z.string(),
+  }),
+);
 
 type Props = {
   searchParams: Promise<{
@@ -124,19 +140,22 @@ async function PlatformAdminContent({ searchParams }: Props) {
     adminsResult,
     invitationsResult,
     staffCountResult,
+    prospectsResult,
   ] =
     await Promise.all([
       supabase.rpc("list_platform_admin_organizations"),
       supabase.rpc("list_platform_admin_accounts"),
       supabase.rpc("list_platform_director_invitations"),
       supabase.rpc("count_platform_staff_members"),
+      supabase.rpc("list_platform_school_prospects_with_logos"),
     ]);
 
   if (
     organizationsResult.error ||
     adminsResult.error ||
     invitationsResult.error ||
-    staffCountResult.error
+    staffCountResult.error ||
+    prospectsResult.error
   ) {
     throw new Error("Impossible de charger les données administratives.");
   }
@@ -149,12 +168,14 @@ async function PlatformAdminContent({ searchParams }: Props) {
     invitationsResult.data,
   );
   const staffCount = platformStaffCountSchema.safeParse(staffCountResult.data);
+  const prospects = platformProspectsSchema.safeParse(prospectsResult.data);
 
   if (
     !organizations.success ||
     !administrators.success ||
     !invitations.success ||
-    !staffCount.success
+    !staffCount.success ||
+    !prospects.success
   ) {
     throw new Error("Les données administratives ont un format inattendu.");
   }
@@ -189,9 +210,6 @@ async function PlatformAdminContent({ searchParams }: Props) {
     <main className="dashboard-shell">
       <header className="dashboard-header">
         <Link aria-label="EDUFLOW, accueil" className="brand" href="/">
-          <span aria-hidden="true" className="brand-mark">
-            E
-          </span>
           <span>EDUFLOW</span>
         </Link>
         <div className="dashboard-header-actions">
@@ -218,6 +236,7 @@ async function PlatformAdminContent({ searchParams }: Props) {
           administrators={administrators.data}
           invitations={invitations.data}
           organizations={organizations.data}
+          prospects={prospects.data}
           staff={staff.data}
           staffPage={requestedPage}
           staffTotal={staffCount.data}

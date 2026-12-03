@@ -6,9 +6,6 @@ export default function AuthLayout({ children }: { children: ReactNode }) {
     <main className="auth-page">
       <header className="auth-header">
         <Link aria-label="EDUFLOW, accueil" className="brand" href="/">
-          <span aria-hidden="true" className="brand-mark">
-            E
-          </span>
           <span>EDUFLOW</span>
         </Link>
         <span className="header-note">Gestion scolaire</span>
