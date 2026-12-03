@@ -1,14 +1,21 @@
+import Link from "next/link";
+
 export default function Home() {
   return (
     <main className="page-shell">
       <header className="site-header">
-        <a aria-label="EDUFLOW, accueil" className="brand" href="/">
+        <Link aria-label="EDUFLOW, accueil" className="brand" href="/">
           <span aria-hidden="true" className="brand-mark">
             E
           </span>
           <span>EDUFLOW</span>
-        </a>
-        <span className="header-note">Gestion scolaire</span>
+        </Link>
+        <nav aria-label="Navigation principale" className="site-nav">
+          <span className="header-note">Gestion scolaire</span>
+          <Link className="header-login" href="/connexion">
+            Connexion
+          </Link>
+        </nav>
       </header>
 
       <section aria-labelledby="welcome-title" className="welcome">

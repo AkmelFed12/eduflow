@@ -83,6 +83,26 @@ a {
   font-size: 0.8rem;
 }
 
+.site-nav {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+}
+
+.header-login {
+  padding: 0.55rem 0.8rem;
+  border: 1px solid var(--line);
+  border-radius: 0.45rem;
+  color: var(--navy);
+  font-size: 0.82rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.header-login:hover {
+  border-color: var(--copper);
+}
+
 .welcome {
   display: grid;
   width: min(100%, 80rem);
@@ -226,10 +246,1309 @@ h1 span {
 }
 
 .site-footer a:focus-visible,
-.brand:focus-visible {
+.brand:focus-visible,
+.header-login:focus-visible,
+.password-label-row a:focus-visible,
+.auth-back-link a:focus-visible {
   border-radius: 0.2rem;
   outline: 2px solid var(--copper);
   outline-offset: 4px;
+}
+
+.auth-page {
+  display: flex;
+  min-height: 100svh;
+  flex-direction: column;
+  padding: 0 clamp(1.25rem, 6vw, 6.5rem);
+}
+
+.auth-header,
+.auth-footer {
+  display: flex;
+  width: min(100%, 80rem);
+  align-items: center;
+  justify-content: space-between;
+  margin-inline: auto;
+}
+
+.auth-header {
+  min-height: 5.5rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.auth-footer {
+  min-height: 4.75rem;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+.auth-card {
+  width: min(100%, 27rem);
+  margin: auto;
+  padding-block: 4rem;
+}
+
+.auth-title {
+  margin: 0.8rem 0 0.75rem;
+  color: var(--navy);
+  font-size: clamp(2rem, 6vw, 2.8rem);
+  font-weight: 650;
+  letter-spacing: -0.05em;
+  line-height: 1.1;
+}
+
+.auth-description {
+  margin: 0 0 1.75rem;
+  color: var(--muted);
+  line-height: 1.65;
+}
+
+.auth-form {
+  display: grid;
+  gap: 0.65rem;
+}
+
+.auth-form label {
+  color: var(--navy);
+  font-size: 0.86rem;
+  font-weight: 650;
+}
+
+.auth-form input {
+  width: 100%;
+  min-height: 2.9rem;
+  margin-bottom: 0.6rem;
+  padding: 0.65rem 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: 0.45rem;
+  background: #fff;
+  color: var(--foreground);
+  font: inherit;
+}
+
+.auth-form input:focus-visible {
+  border-color: var(--copper);
+  outline: 2px solid rgb(182 107 66 / 22%);
+  outline-offset: 1px;
+}
+
+.auth-form input:disabled {
+  background: #f0f1f3;
+  cursor: not-allowed;
+}
+
+.password-label-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.password-label-row a,
+.auth-back-link a {
+  color: var(--navy);
+  font-size: 0.82rem;
+  text-decoration-color: var(--copper);
+  text-underline-offset: 0.2em;
+}
+
+.form-message {
+  margin: 0.25rem 0;
+  font-size: 0.85rem;
+  line-height: 1.5;
+}
+
+.form-message-error {
+  color: #a3312c;
+}
+
+.form-message-success {
+  color: #24633d;
+}
+
+.auth-submit {
+  min-height: 2.9rem;
+  margin-top: 0.35rem;
+  padding: 0.65rem 1rem;
+  border: 0;
+  border-radius: 0.45rem;
+  background: var(--navy);
+  color: #fff;
+  cursor: pointer;
+  font: inherit;
+  font-weight: 700;
+}
+
+.auth-submit:hover:not(:disabled) {
+  background: #30476b;
+}
+
+.auth-submit:focus-visible {
+  outline: 2px solid var(--copper);
+  outline-offset: 3px;
+}
+
+.auth-submit:disabled {
+  cursor: wait;
+  opacity: 0.7;
+}
+
+.auth-hint {
+  margin: -0.15rem 0 0.45rem;
+  color: var(--muted);
+  font-size: 0.78rem;
+  line-height: 1.5;
+}
+
+.auth-back-link {
+  margin-top: 1.4rem;
+  text-align: center;
+}
+
+.dashboard-shell {
+  min-height: 100svh;
+  padding: 0 clamp(1.25rem, 6vw, 6.5rem);
+}
+
+.demo-mode-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem 0.75rem;
+  padding: 0.6rem 1rem;
+  border-bottom: 1px solid #e5c46b;
+  background: #fff5d8;
+  color: #5c4308;
+  font-size: 0.82rem;
+  line-height: 1.45;
+  text-align: center;
+}
+
+.demo-mode-banner strong {
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.dashboard-header {
+  display: flex;
+  width: min(100%, 80rem);
+  min-height: 5.5rem;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-inline: auto;
+  border-bottom: 1px solid var(--line);
+}
+
+.dashboard-content {
+  width: min(100%, 52rem);
+  margin: 0 auto;
+  padding-block: clamp(3rem, 8vh, 6rem);
+}
+
+.dashboard-title {
+  margin: 0.8rem 0;
+  color: var(--navy);
+  font-size: clamp(2.2rem, 6vw, 3.5rem);
+  font-weight: 600;
+  letter-spacing: -0.06em;
+}
+
+.organization-list {
+  display: grid;
+  gap: 0.8rem;
+  margin-top: 2.5rem;
+}
+
+.organization-list h2 {
+  margin: 0 0 0.4rem;
+  color: var(--navy);
+  font-size: 1.1rem;
+}
+
+.organization-card,
+.access-notice {
+  padding: 1.1rem 1.2rem;
+  border: 1px solid var(--line);
+  border-radius: 0.6rem;
+  background: #fff;
+}
+
+.organization-card h3,
+.organization-card p {
+  margin: 0;
+}
+
+.organization-card h3 {
+  color: var(--navy);
+  font-size: 1rem;
+}
+
+.organization-card p {
+  margin-top: 0.4rem;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.member-invitations {
+  display: grid;
+  gap: 1.25rem;
+  margin-top: 1.25rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--line);
+}
+
+.school-directory {
+  display: grid;
+  gap: 1.25rem;
+  margin-top: 1.5rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--line);
+}
+
+.school-attendance {
+  display: grid;
+  gap: 1rem;
+  margin-top: 1.5rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--line);
+}
+
+.school-gradebook {
+  display: grid;
+  gap: 1rem;
+  margin-top: 1.5rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--line);
+}
+
+.school-student-portal {
+  display: grid;
+  gap: 1rem;
+  margin-top: 1.5rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--line);
+}
+
+.school-student-portal > h4,
+.school-student-portal h5 {
+  margin: 0;
+  color: var(--navy);
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.student-portal-summary {
+  padding: 1rem;
+  border: 1px solid var(--line);
+  border-radius: 0.55rem;
+  background: #f9fafb;
+}
+
+.student-portal-summary .auth-hint {
+  margin: 0.35rem 0 0;
+}
+
+.student-portal-columns {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+  gap: 1rem;
+}
+
+.student-portal-columns > section {
+  display: grid;
+  align-content: start;
+  gap: 0.65rem;
+  min-width: 0;
+}
+
+.student-portal-record-list {
+  display: grid;
+  gap: 0.6rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.student-portal-record-list li {
+  display: grid;
+  gap: 0.25rem;
+  min-width: 0;
+  padding: 0.8rem;
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+  background: #fff;
+  overflow-wrap: anywhere;
+}
+
+.student-portal-record-list small {
+  color: var(--muted);
+}
+
+.school-gradebook > h4,
+.gradebook-create-form > h5,
+.gradebook-assessment-summary h5,
+.gradebook-records legend {
+  margin: 0;
+  color: var(--navy);
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.gradebook-create-form,
+.gradebook-assignment-manager,
+.gradebook-assessment,
+.gradebook-scores-form {
+  display: grid;
+  gap: 0.8rem;
+  padding: 1rem;
+  border: 1px solid var(--line);
+  border-radius: 0.55rem;
+  background: #f9fafb;
+}
+
+.gradebook-create-form label,
+.gradebook-assignment-form label,
+.gradebook-filter-form label,
+.gradebook-record label {
+  color: var(--navy);
+  font-size: 0.8rem;
+  font-weight: 650;
+}
+
+.gradebook-create-form input,
+.gradebook-create-form select,
+.gradebook-assignment-form select,
+.gradebook-filter-form select,
+.gradebook-record input {
+  width: 100%;
+  min-width: 0;
+  min-height: 2.7rem;
+  padding: 0.6rem 0.7rem;
+  border: 1px solid var(--line);
+  border-radius: 0.4rem;
+  background: #fff;
+  color: var(--foreground);
+  font: inherit;
+}
+
+.gradebook-create-form input:focus-visible,
+.gradebook-create-form select:focus-visible,
+.gradebook-assignment-form select:focus-visible,
+.gradebook-filter-form select:focus-visible,
+.gradebook-record input:focus-visible {
+  border-color: var(--copper);
+  outline: 2px solid rgb(182 107 66 / 22%);
+  outline-offset: 1px;
+}
+
+.gradebook-create-form .auth-submit,
+.gradebook-assignment-form .auth-submit,
+.gradebook-filter-form .auth-submit,
+.gradebook-scores-form .auth-submit {
+  justify-self: start;
+  margin-top: 0.15rem;
+}
+
+.gradebook-create-form .auth-hint,
+.gradebook-assignment-form .auth-hint,
+.gradebook-scores-form .auth-hint,
+.gradebook-assessment-summary p {
+  margin: 0;
+}
+
+.gradebook-assignment-manager {
+  display: grid;
+  gap: 0.8rem;
+}
+
+.gradebook-assignment-manager > h5 {
+  margin: 0;
+  color: var(--navy);
+  font-size: 0.84rem;
+}
+
+.gradebook-assignment-form {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  align-items: end;
+  gap: 0.55rem 0.8rem;
+}
+
+.gradebook-assignment-list {
+  display: grid;
+  gap: 0.55rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.gradebook-assignment-list > li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.8rem;
+  padding-top: 0.55rem;
+  border-top: 1px solid var(--line);
+}
+
+.gradebook-assignment-list > li > span {
+  display: grid;
+  min-width: 0;
+  gap: 0.15rem;
+  overflow-wrap: anywhere;
+}
+
+.gradebook-assignment-list strong {
+  color: var(--foreground);
+  font-size: 0.82rem;
+}
+
+.gradebook-assignment-list small {
+  color: var(--muted);
+  font-size: 0.75rem;
+}
+
+.gradebook-assignment-remove {
+  display: grid;
+  justify-items: end;
+  flex: 0 0 auto;
+  gap: 0.3rem;
+}
+
+.gradebook-assignment-remove .auth-submit {
+  min-height: 2.4rem;
+  margin-top: 0;
+  padding: 0.45rem 0.75rem;
+}
+
+.gradebook-assignment-remove .form-message {
+  margin: 0;
+  font-size: 0.72rem;
+}
+
+.gradebook-workspace {
+  display: grid;
+  gap: 0.9rem;
+}
+
+.gradebook-filter-form {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  align-items: end;
+  gap: 0.55rem 0.8rem;
+}
+
+.gradebook-assessment-summary {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.gradebook-assessment-summary p {
+  color: var(--muted);
+  font-size: 0.78rem;
+}
+
+.gradebook-records {
+  display: grid;
+  min-width: 0;
+  gap: 0.55rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.gradebook-records legend {
+  margin-bottom: 0.45rem;
+}
+
+.gradebook-record {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(8rem, 12rem);
+  align-items: center;
+  gap: 0.65rem;
+  padding-top: 0.55rem;
+  border-top: 1px solid var(--line);
+}
+
+.gradebook-record label {
+  overflow-wrap: anywhere;
+}
+
+.gradebook-readonly-list {
+  display: grid;
+  gap: 0.55rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.gradebook-readonly-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.8rem;
+  padding-top: 0.55rem;
+  border-top: 1px solid var(--line);
+  font-size: 0.82rem;
+}
+
+.gradebook-readonly-list li span {
+  overflow-wrap: anywhere;
+}
+
+.gradebook-readonly-list strong {
+  flex: 0 0 auto;
+  color: var(--navy);
+}
+
+.platform-admin-content {
+  width: min(100%, 64rem);
+}
+
+.dashboard-header-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.9rem;
+}
+
+.platform-admin-link {
+  color: var(--navy);
+  font-size: 0.82rem;
+  font-weight: 650;
+  text-decoration-color: var(--copper);
+  text-underline-offset: 0.2em;
+}
+
+.platform-admin-link:focus-visible {
+  border-radius: 0.15rem;
+  outline: 2px solid var(--copper);
+  outline-offset: 3px;
+}
+
+.platform-admin-workspace {
+  display: grid;
+  gap: 2rem;
+  margin-top: 2rem;
+}
+
+.platform-admin-section {
+  display: grid;
+  gap: 1rem;
+  padding-top: 1.3rem;
+  border-top: 1px solid var(--line);
+}
+
+.platform-admin-section > h2,
+.platform-admin-form > h3 {
+  margin: 0;
+  color: var(--navy);
+}
+
+.platform-admin-section > h2 {
+  font-size: 1.15rem;
+}
+
+.platform-admin-subtitle {
+  margin: 0 0 0.65rem;
+  color: var(--navy);
+  font-size: 0.92rem;
+}
+
+.platform-role-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  gap: 0.7rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.platform-role-list > li {
+  padding: 0.9rem;
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+  background: #fff;
+}
+
+.platform-role-list h4 {
+  margin: 0 0 0.45rem;
+  color: var(--navy);
+  font-size: 0.84rem;
+}
+
+.platform-role-list p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.8rem;
+  line-height: 1.5;
+}
+
+.platform-admin-form {
+  display: grid;
+  align-content: start;
+  gap: 0.6rem;
+  padding: 1rem;
+  border: 1px solid var(--line);
+  border-radius: 0.55rem;
+  background: #f9fafb;
+}
+
+.platform-admin-form > h3 {
+  margin-bottom: 0.2rem;
+  font-size: 0.9rem;
+}
+
+.platform-admin-form label,
+.platform-status-form label {
+  color: var(--navy);
+  font-size: 0.8rem;
+  font-weight: 650;
+}
+
+.platform-admin-form input,
+.platform-status-form select {
+  width: 100%;
+  min-height: 2.7rem;
+  padding: 0.6rem 0.7rem;
+  border: 1px solid var(--line);
+  border-radius: 0.4rem;
+  background: #fff;
+  color: var(--foreground);
+  font: inherit;
+}
+
+.platform-admin-form input:focus-visible,
+.platform-status-form select:focus-visible {
+  border-color: var(--copper);
+  outline: 2px solid rgb(182 107 66 / 22%);
+  outline-offset: 1px;
+}
+
+.platform-admin-form .auth-submit,
+.platform-status-form .auth-submit {
+  justify-self: start;
+}
+
+.platform-organization-list {
+  display: grid;
+  gap: 0.65rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.platform-organization-list > li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.9rem;
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+  background: #fff;
+}
+
+.platform-organization-list > li > div:first-child {
+  display: grid;
+  gap: 0.25rem;
+  min-width: 0;
+}
+
+.platform-organization-list strong {
+  color: var(--navy);
+  font-size: 0.88rem;
+  overflow-wrap: anywhere;
+}
+
+.platform-organization-list span {
+  color: var(--muted);
+  font-size: 0.78rem;
+  overflow-wrap: anywhere;
+}
+
+.platform-staff-badges {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.4rem;
+}
+
+.platform-staff-badges > span {
+  padding: 0.3rem 0.5rem;
+  border-radius: 999px;
+  background: #f2f4f6;
+  color: var(--navy);
+  font-size: 0.72rem;
+  font-weight: 650;
+}
+
+.platform-staff-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.8rem;
+  margin-top: 0.9rem;
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+.platform-staff-pagination a {
+  color: var(--navy);
+  font-weight: 650;
+  text-underline-offset: 0.2em;
+}
+
+.platform-staff-pagination a:focus-visible {
+  border-radius: 0.15rem;
+  outline: 2px solid var(--copper);
+  outline-offset: 3px;
+}
+
+.platform-staff-pagination [aria-disabled="true"] {
+  opacity: 0.55;
+}
+
+.platform-status-form,
+.platform-admin-inline-form,
+.platform-invitation-actions,
+.platform-invitation-actions > form {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.platform-status-form select {
+  min-width: 8rem;
+}
+
+.platform-status-form .auth-submit,
+.platform-admin-inline-form .auth-submit,
+.platform-invitation-actions .auth-submit {
+  min-height: 2.6rem;
+  margin-top: 0;
+  padding: 0.55rem 0.75rem;
+  font-size: 0.8rem;
+}
+
+.platform-admin-inline-form,
+.platform-invitation-actions > form {
+  align-items: flex-start;
+  flex-direction: column;
+}
+
+.platform-status {
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+.platform-admin-boundary {
+  margin: 0;
+  padding: 0.9rem 1rem;
+  border-left: 3px solid var(--copper);
+  background: #f9fafb;
+  color: var(--muted);
+  font-size: 0.82rem;
+  line-height: 1.55;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.school-attendance > h4,
+.attendance-management > h5,
+.attendance-assignment-list h6,
+.attendance-records legend {
+  margin: 0;
+  color: var(--navy);
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.attendance-management {
+  display: grid;
+  gap: 0.9rem;
+  padding: 1rem;
+  border: 1px solid var(--line);
+  border-radius: 0.55rem;
+  background: #f9fafb;
+}
+
+.attendance-assignment-form,
+.attendance-filter-form {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  align-items: end;
+  gap: 0.55rem 0.8rem;
+}
+
+.attendance-assignment-form label,
+.attendance-filter-form label,
+.attendance-record label {
+  color: var(--navy);
+  font-size: 0.8rem;
+  font-weight: 650;
+}
+
+.attendance-assignment-form select,
+.attendance-filter-form select,
+.attendance-filter-form input,
+.attendance-record select {
+  width: 100%;
+  min-width: 0;
+  min-height: 2.7rem;
+  padding: 0.6rem 0.7rem;
+  border: 1px solid var(--line);
+  border-radius: 0.4rem;
+  background: #fff;
+  color: var(--foreground);
+  font: inherit;
+}
+
+.attendance-assignment-form select:focus-visible,
+.attendance-filter-form select:focus-visible,
+.attendance-filter-form input:focus-visible,
+.attendance-record select:focus-visible {
+  border-color: var(--copper);
+  outline: 2px solid rgb(182 107 66 / 22%);
+  outline-offset: 1px;
+}
+
+.attendance-assignment-form select:disabled,
+.attendance-filter-form select:disabled,
+.attendance-filter-form input:disabled {
+  background: #f0f1f3;
+  cursor: not-allowed;
+}
+
+.attendance-assignment-form .auth-submit,
+.attendance-filter-form .auth-submit,
+.attendance-assignment-remove .auth-submit,
+.attendance-roster-form .auth-submit {
+  margin-top: 0.15rem;
+}
+
+.attendance-assignment-list {
+  display: grid;
+  gap: 0.6rem;
+}
+
+.attendance-assignment-list ul {
+  display: grid;
+  gap: 0.55rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.attendance-assignment-list li {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.8rem;
+  padding-top: 0.55rem;
+  border-top: 1px solid var(--line);
+}
+
+.attendance-assignment-list li > div {
+  display: grid;
+  min-width: 0;
+  gap: 0.15rem;
+  overflow-wrap: anywhere;
+}
+
+.attendance-assignment-list li strong {
+  color: var(--foreground);
+  font-size: 0.82rem;
+}
+
+.attendance-assignment-list li span {
+  color: var(--muted);
+  font-size: 0.75rem;
+}
+
+.attendance-assignment-remove {
+  display: grid;
+  justify-items: end;
+  flex: 0 0 auto;
+  gap: 0.3rem;
+}
+
+.attendance-assignment-remove .auth-submit {
+  min-height: 2.4rem;
+  padding: 0.45rem 0.75rem;
+}
+
+.attendance-workspace {
+  display: grid;
+  gap: 0.9rem;
+}
+
+.attendance-roster-form {
+  display: grid;
+  gap: 0.8rem;
+  padding: 1rem;
+  border: 1px solid var(--line);
+  border-radius: 0.55rem;
+  background: #fff;
+}
+
+.attendance-records {
+  display: grid;
+  min-width: 0;
+  gap: 0.55rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.attendance-records legend {
+  margin-bottom: 0.45rem;
+}
+
+.attendance-record {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(10rem, 14rem);
+  align-items: center;
+  gap: 0.65rem;
+  padding-top: 0.55rem;
+  border-top: 1px solid var(--line);
+}
+
+.attendance-record label {
+  overflow-wrap: anywhere;
+}
+
+.school-directory > h4,
+.school-form h5,
+.school-status-form h5,
+.school-roster h5,
+.school-catalog-summary h5 {
+  margin: 0;
+  color: var(--navy);
+  font-size: 0.9rem;
+}
+
+.school-directory-forms {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  gap: 0.8rem;
+}
+
+.school-form,
+.school-status-form {
+  display: grid;
+  align-content: start;
+  gap: 0.55rem;
+  padding: 1rem;
+  border: 1px solid var(--line);
+  border-radius: 0.55rem;
+  background: #f9fafb;
+}
+
+.school-form label,
+.school-status-form label,
+.school-roster-heading label {
+  color: var(--navy);
+  font-size: 0.8rem;
+  font-weight: 650;
+}
+
+.school-form input,
+.school-form select,
+.school-status-form select,
+.school-roster-heading select {
+  width: 100%;
+  min-height: 2.7rem;
+  padding: 0.6rem 0.7rem;
+  border: 1px solid var(--line);
+  border-radius: 0.4rem;
+  background: #fff;
+  color: var(--foreground);
+  font: inherit;
+}
+
+.school-form input:focus-visible,
+.school-form select:focus-visible,
+.school-status-form select:focus-visible,
+.school-roster-heading select:focus-visible {
+  border-color: var(--copper);
+  outline: 2px solid rgb(182 107 66 / 22%);
+  outline-offset: 1px;
+}
+
+.school-form input:disabled,
+.school-form select:disabled,
+.school-status-form select:disabled,
+.school-roster-heading select:disabled {
+  background: #f0f1f3;
+  cursor: not-allowed;
+}
+
+.school-form .auth-submit,
+.school-status-form .auth-submit {
+  margin-top: 0.2rem;
+}
+
+.school-field-optional {
+  color: var(--muted);
+  font-size: 0.75rem;
+  font-weight: 400;
+}
+
+.school-roster {
+  display: grid;
+  gap: 0.9rem;
+}
+
+.school-roster-heading {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(10rem, 14rem);
+  align-items: end;
+  gap: 0.45rem 1rem;
+}
+
+.school-roster-heading > div {
+  grid-row: span 2;
+}
+
+.school-roster-heading h5 {
+  margin-bottom: 0.35rem;
+}
+
+.school-roster-heading .auth-hint {
+  margin: 0;
+}
+
+.school-class-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  gap: 0.7rem;
+}
+
+.school-class-card {
+  min-width: 0;
+  padding: 0.85rem;
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+  background: #fff;
+}
+
+.school-class-card h6 {
+  margin: 0 0 0.65rem;
+  color: var(--navy);
+  font-size: 0.82rem;
+}
+
+.school-catalog-summary {
+  margin-top: 0.9rem;
+}
+
+.school-catalog-summary h5 {
+  margin-bottom: 0.65rem;
+}
+
+.school-class-card ul {
+  display: grid;
+  gap: 0.55rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.school-class-card li {
+  display: flex;
+  min-width: 0;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding-top: 0.55rem;
+  border-top: 1px solid var(--line);
+}
+
+.school-class-card li > span:first-child {
+  display: grid;
+  min-width: 0;
+  gap: 0.15rem;
+  overflow-wrap: anywhere;
+}
+
+.school-class-card strong {
+  color: var(--foreground);
+  font-size: 0.8rem;
+}
+
+.school-number,
+.school-enrollment-status {
+  color: var(--muted);
+  font-size: 0.72rem;
+}
+
+.school-enrollment-status {
+  flex: 0 0 auto;
+  padding: 0.2rem 0.4rem;
+  border-radius: 999px;
+  background: #edf1f5;
+}
+
+.school-catalog-coefficient-form {
+  display: grid;
+  grid-template-columns: minmax(4.5rem, 6rem) auto;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.school-catalog-coefficient-form input {
+  width: 100%;
+  min-height: 2.2rem;
+  padding: 0.4rem;
+  border: 1px solid var(--line);
+  border-radius: 0.35rem;
+  background: #fff;
+  color: var(--foreground);
+  font: inherit;
+}
+
+.school-catalog-coefficient-form .auth-submit {
+  min-height: 2.2rem;
+  padding: 0.4rem 0.55rem;
+  font-size: 0.72rem;
+}
+
+.school-catalog-coefficient-form .form-message {
+  grid-column: 1 / -1;
+  margin: 0;
+  font-size: 0.72rem;
+}
+
+.member-invitations h4 {
+  margin: 0 0 0.75rem;
+  color: var(--navy);
+  font-size: 0.9rem;
+}
+
+.invitation-form {
+  display: grid;
+  gap: 0.55rem;
+}
+
+.invitation-form label {
+  color: var(--navy);
+  font-size: 0.82rem;
+  font-weight: 650;
+}
+
+.invitation-form input,
+.invitation-form select {
+  width: 100%;
+  min-height: 2.7rem;
+  margin-bottom: 0.35rem;
+  padding: 0.6rem 0.7rem;
+  border: 1px solid var(--line);
+  border-radius: 0.4rem;
+  background: #fff;
+  color: var(--foreground);
+  font: inherit;
+}
+
+.invitation-form input:focus-visible,
+.invitation-form select:focus-visible {
+  border-color: var(--copper);
+  outline: 2px solid rgb(182 107 66 / 22%);
+  outline-offset: 1px;
+}
+
+.invitation-form input:disabled,
+.invitation-form select:disabled {
+  background: #f0f1f3;
+  cursor: not-allowed;
+}
+
+.pending-invitations ul {
+  display: grid;
+  gap: 0.6rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pending-invitation {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--line);
+}
+
+.pending-invitation > div {
+  display: grid;
+  min-width: 0;
+  gap: 0.2rem;
+  overflow-wrap: anywhere;
+}
+
+.pending-invitation strong {
+  color: var(--navy);
+  font-size: 0.85rem;
+}
+
+.pending-invitation span {
+  color: var(--muted);
+  font-size: 0.78rem;
+  line-height: 1.4;
+}
+
+.invitation-cancel-form {
+  display: grid;
+  justify-items: end;
+  gap: 0.35rem;
+}
+
+.invitation-cancel {
+  min-height: 2.25rem;
+  padding: 0.4rem 0.65rem;
+  border: 1px solid #d8aaa5;
+  border-radius: 0.4rem;
+  background: #fff;
+  color: #a3312c;
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.78rem;
+  font-weight: 650;
+}
+
+.invitation-cancel:hover:not(:disabled) {
+  background: #fff7f6;
+}
+
+.invitation-cancel:focus-visible {
+  outline: 2px solid var(--copper);
+  outline-offset: 3px;
+}
+
+.invitation-cancel:disabled {
+  cursor: wait;
+  opacity: 0.7;
+}
+
+.access-notice {
+  margin-top: 2rem;
+  color: var(--muted);
+  line-height: 1.6;
 }
 
 @media (max-width: 760px) {
@@ -252,6 +1571,14 @@ h1 span {
     font-size: 0.72rem;
   }
 
+  .site-nav {
+    gap: 0.7rem;
+  }
+
+  .header-login {
+    padding: 0.45rem 0.6rem;
+  }
+
   .site-footer {
     min-height: 4.5rem;
     align-items: flex-start;
@@ -259,6 +1586,80 @@ h1 span {
     justify-content: center;
     gap: 0.45rem;
     padding-block: 0.8rem;
+  }
+
+  .auth-footer {
+    align-items: flex-start;
+    flex-direction: column;
+    justify-content: center;
+    gap: 0.45rem;
+    padding-block: 0.8rem;
+  }
+
+  .dashboard-header {
+    min-height: 4.5rem;
+  }
+
+  .dashboard-header .auth-submit {
+    min-height: 2.5rem;
+    padding-inline: 0.7rem;
+    font-size: 0.82rem;
+  }
+
+  .dashboard-header-actions {
+    gap: 0.55rem;
+  }
+
+  .platform-admin-link {
+    font-size: 0.72rem;
+  }
+
+  .pending-invitation {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .invitation-cancel-form {
+    justify-items: start;
+  }
+
+  .school-roster-heading {
+    grid-template-columns: 1fr;
+  }
+
+  .school-roster-heading > div {
+    grid-row: auto;
+  }
+
+  .attendance-assignment-form,
+  .attendance-filter-form,
+  .attendance-record {
+    grid-template-columns: 1fr;
+  }
+
+  .attendance-assignment-list li {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .attendance-assignment-remove {
+    justify-items: start;
+  }
+
+  .platform-organization-list > li {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .platform-staff-badges {
+    justify-content: flex-start;
+  }
+
+  .platform-status-form,
+  .platform-admin-inline-form,
+  .platform-invitation-actions,
+  .platform-invitation-actions > form {
+    align-items: flex-start;
   }
 }
 
